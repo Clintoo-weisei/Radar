@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advanced Radar Simulation</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: black;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        #title {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: #00ff99;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="title">Radar Simulation</div>
+    <canvas id="radarCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById("radarCanvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const radarRadius = 300;
+        let angle = 0;
+
+        const targets = [
+            { x: 120, y: 80 },
+            { x: -150, y: -180 },
+            { x: 200, y: -50 },
+            { x: -100, y: 140 }
+        ];
+
+        function drawRadar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            // Grid circles
+            ctx.strokeStyle = "#003300";
+            ctx.lineWidth = 2;
+            for (let i = 1; i <= 4; i++) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, (radarRadius / 4) * i, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Scanning line
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.strokeStyle = "#00ff99";
+            ctx.lineWidth = 3;
+            ctx.lineTo(
+                centerX + Math.cos(angle) * radarRadius,
+                centerY + Math.sin(angle) * radarRadius
+            );
+            ctx.stroke();
+
+            // Targets
+            targets.forEach(t => {
+                ctx.fillStyle = "#00ff99";
+                ctx.beginPath();
+                ctx.arc(centerX + t.x, centerY + t.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            angle += 0.03;
+        }
+
+        function animate() {
+            drawRadar();
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
